@@ -38,13 +38,13 @@ public class ModuleAppConfigServiceTest {
     @Test
     public void shouldReturnSettingsForCommonModule() {
         List<Object> settings = moduleAppConfigService.getAppProperties(Arrays.asList("commons"));
-        Assert.assertEquals("Expected number of setting for commons app is incorrect", 8, settings.size());
+        Assert.assertEquals("Expected number of setting for commons app is incorrect", 9, settings.size());
     }
 
     @Test
     public void shouldReturnSettingsForMultipleModule() {
         List<Object> settings = moduleAppConfigService.getAppProperties(Arrays.asList("commons", "example"));
-        Assert.assertEquals("Expected number of setting for commons app is incorrect", 10, settings.size());
+        Assert.assertEquals("Expected number of setting for commons app is incorrect", 11, settings.size());
     }
 
     @Test
