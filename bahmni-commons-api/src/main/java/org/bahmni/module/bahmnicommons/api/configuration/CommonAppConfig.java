@@ -22,7 +22,8 @@ public class CommonAppConfig implements ModuleAppConfig {
                 "bahmni.enableEmailPrescriptionOption",
                 "bahmni.quickLogoutComboKey",
                 "mrs.genders",
-                "default_dateFormat"
+                "default_dateFormat",
+                "allowMultipleLoginLocation"
         );
     }
 }
