@@ -4,15 +4,19 @@ import org.bahmni.module.bahmnicommons.api.configuration.CommonAppConfig;
 import org.bahmni.module.bahmnicommons.api.configuration.ModuleAppConfig;
 import org.bahmni.module.bahmnicommons.api.context.AppContext;
 import org.bahmni.module.bahmnicommons.api.service.impl.ModuleAppConfigServiceImpl;
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.openmrs.api.AdministrationService;
+import org.openmrs.api.context.Context;
 import org.openmrs.module.webservices.rest.SimpleObject;
+import org.openmrs.util.PrivilegeConstants;
 
 import java.util.Arrays;
 import java.util.List;
@@ -27,24 +31,31 @@ public class ModuleAppConfigServiceTest {
     @Mock
     AppContext appContext;
     private ModuleAppConfigServiceImpl moduleAppConfigService;
+    private MockedStatic<Context> contextMock;
 
     @Before
     public void setUp() {
+        contextMock = Mockito.mockStatic(Context.class);
         Mockito.when(appContext.getRegisteredComponents(ModuleAppConfig.class))
                 .thenReturn(Arrays.asList(new CommonAppConfig(), exampleModuleConfig()));
         moduleAppConfigService = new ModuleAppConfigServiceImpl(appContext, administrationService);
     }
 
+    @After
+    public void tearDown() {
+        contextMock.close();
+    }
+
     @Test
     public void shouldReturnSettingsForCommonModule() {
         List<Object> settings = moduleAppConfigService.getAppProperties(Arrays.asList("commons"));
-        Assert.assertEquals("Expected number of setting for commons app is incorrect", 8, settings.size());
+        Assert.assertEquals("Expected number of setting for commons app is incorrect", 9, settings.size());
     }
 
     @Test
     public void shouldReturnSettingsForMultipleModule() {
         List<Object> settings = moduleAppConfigService.getAppProperties(Arrays.asList("commons", "example"));
-        Assert.assertEquals("Expected number of setting for commons app is incorrect", 10, settings.size());
+        Assert.assertEquals("Expected number of setting for commons app is incorrect", 11, settings.size());
     }
 
     @Test
@@ -73,6 +84,14 @@ public class ModuleAppConfigServiceTest {
             Assert.fail("Did not find setting for default date format");
         }
         Assert.assertEquals("dd-MM-yyyy", gePropertyValue(dateFormatSetting.get(), "value"));
+    }
+
+    @Test
+    public void shouldGrantGlobalPropertyPrivilegeOnlyForTheRead() {
+        moduleAppConfigService.getAppProperties(Arrays.asList("commons"));
+
+        contextMock.verify(() -> Context.addProxyPrivilege(PrivilegeConstants.GET_GLOBAL_PROPERTIES), Mockito.atLeastOnce());
+        contextMock.verify(() -> Context.removeProxyPrivilege(PrivilegeConstants.GET_GLOBAL_PROPERTIES), Mockito.atLeastOnce());
     }
 
     private ModuleAppConfig exampleModuleConfig() {
